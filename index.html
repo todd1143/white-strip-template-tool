@@ -672,45 +672,88 @@
     });
   }
 
+  /* Right strip, laid out from the official PAGCOR example
+     (384 x 1080 strip in the 1920 x 1080 template, measured):
+     top margin 0.100 of height, PAGCOR 0.401 of width wide,
+     dividers 0.693 of width, gaps between sections about 0.063
+     of height, phone number 0.741 of width, approval numbers
+     near the bottom with 0.106 of height left below them.
+     Blocks keep those proportions; whatever height remains is
+     shared between the top/bottom margins and every gap in the
+     same ratio, so the content always spreads over the full
+     height instead of clustering or touching the edges.
+     On short wide formats (e.g. 1053 x 414) the whole block
+     scales down first, so margins and gaps survive there too.
+     Without approval numbers the logos and type stay the same
+     size and the freed space goes into the margins and gaps. */
   function drawSideStrip(c, s) {
     c.fillStyle = "#FFFFFF";
     c.fillRect(s.x, s.y, s.w, s.h);
-    var v = s.w;
     var pag = assets.pagcor, npg = assets.npghSide;
     var pagAspect = pag.naturalWidth ? pag.naturalWidth / pag.naturalHeight : 0.963;
     var npgAspect = npg.naturalWidth ? npg.naturalWidth / npg.naturalHeight : 1.113;
-    if (!state.showNumbers) { drawSideStripNoNumbers(c, s, pag, npg, pagAspect, npgAspect); return; }
-    var pagH = 0.417, npgH = 0.408;
-    var pagW = pagH * pagAspect, npgW = npgH * npgAspect;
-    var totalH = pagH + 0.178 + 0.005 + 0.180 + npgH + 0.189 + 0.005 + 0.203 + 0.67;
-    var scale = Math.min(1, s.h / (totalH * v));
-    var vv = v * scale;
+    var withNum = state.showNumbers;
+
+    /* Block heights and base spacing, in units of strip width.
+       At the official 384 x 1080 these reproduce the example. */
+    var pagH = 0.417, npgH = 0.408, divT = 0.0052;
+    var sloganH = 0.370, numbersH = 0.109;
+    var blocksH = pagH + divT + npgH + divT + sloganH + (withNum ? numbersH : 0);
+    var marginTop = 0.283, marginBottom = 0.300;
+    var gaps = [0.178, 0.180, 0.189, 0.203];
+    if (withNum) gaps.push(0.185);
+    var spaceH = marginTop + marginBottom;
+    gaps.forEach(function (g) { spaceH += g; });
+
+    /* Unit size: full strip width at the official ratio or taller.
+       Shorter than that, shrink so the spacing compresses only
+       moderately (to about 70% on a 1053 x 414 banner) instead
+       of collapsing to zero at the top and bottom edges. */
+    var vv = Math.min(s.w, s.h / (withNum ? 2.45 : 2.18));
+    var spaceScale = Math.max(0.35, (s.h - blocksH * vv) / (spaceH * vv));
     var cx = s.x + s.w / 2;
-    var y = s.y + (s.h - totalH * vv) / 2;
+    var y = s.y + marginTop * vv * spaceScale;
+    var gi = 0;
+    function gap() { y += gaps[gi++] * vv * spaceScale; }
+    function divider() {
+      c.fillStyle = DIVIDER;
+      c.fillRect(cx - 0.3465 * s.w, y, 0.693 * s.w, Math.max(1, divT * vv));
+      y += divT * vv;
+    }
 
-    if (pag.naturalWidth) c.drawImage(pag, cx - pagW * vv / 2, y, pagW * vv, pagH * vv);
-    y += (pagH + 0.178) * vv;
-    c.fillStyle = DIVIDER;
-    c.fillRect(cx - 0.3465 * vv, y, 0.693 * vv, Math.max(1, 0.0052 * vv));
-    y += (0.005 + 0.180) * vv;
-    if (npg.naturalWidth) c.drawImage(npg, cx - npgW * vv / 2, y, npgW * vv, npgH * vv);
-    y += (npgH + 0.189) * vv;
-    c.fillStyle = DIVIDER;
-    c.fillRect(cx - 0.3465 * vv, y, 0.693 * vv, Math.max(1, 0.0052 * vv));
-    y += (0.005 + 0.203) * vv;
+    if (pag.naturalWidth) {
+      c.drawImage(pag, cx - pagH * pagAspect * vv / 2, y, pagH * pagAspect * vv, pagH * vv);
+    }
+    y += pagH * vv; gap(); divider(); gap();
+    if (npg.naturalWidth) {
+      c.drawImage(npg, cx - npgH * npgAspect * vv / 2, y, npgH * npgAspect * vv, npgH * vv);
+    }
+    y += npgH * vv; gap(); divider(); gap();
 
-    var maxTextW = s.w - 0.1 * vv;
-    var lines = [
-      { t: "Huwag umasa", w: 900, f: 0.081, base: 0.059, color: RED },
-      { t: "sa sugal.", w: 900, f: 0.081, base: 0.152, color: RED },
-      { t: "Tumawag sa:", w: 900, f: 0.063, base: 0.234, color: BLUE },
-      { t: "(02) 8248 9568", w: 900, f: 0.094, base: 0.349, color: BLUE },
-      { t: "RGD Approval: " + state.rgd, w: 500, f: 0.044, base: 0.586, color: DARK },
-      { t: "ASC No.: " + state.asc, w: 500, f: 0.044, base: 0.654, color: DARK }
+    /* Keep clear side margins like the example: no line wider
+       than 82% of the strip, long approval numbers shrink to fit. */
+    var maxTextW = s.w * 0.82;
+    var slogan = [
+      { t: "Huwag umasa", w: 900, f: 0.076, base: 0.059, color: RED },
+      { t: "sa sugal.", w: 900, f: 0.076, base: 0.152, color: RED },
+      { t: "Tumawag sa:", w: 900, f: 0.059, base: 0.234, color: BLUE },
+      { t: "(02) 8248 9568", w: 900, f: 0.089, base: 0.349, color: BLUE }
     ];
-    lines.forEach(function (ln) {
+    slogan.forEach(function (ln) {
       drawLineFit(c, ln.t, ln.w, ln.f * vv, maxTextW, cx, y + ln.base * vv, ln.color, "center");
     });
+    y += sloganH * vv;
+
+    if (withNum) {
+      gap();
+      var numbers = [
+        { t: "RGD Approval: " + state.rgd, base: 0.031 },
+        { t: "ASC No.: " + state.asc, base: 0.099 }
+      ];
+      numbers.forEach(function (ln) {
+        drawLineFit(c, ln.t, 500, 0.043 * vv, maxTextW, cx, y + ln.base * vv, DARK, "center");
+      });
+    }
   }
 
   /* Without approval numbers the remaining content scales up and spreads
@@ -756,41 +799,6 @@
     ];
     lines.forEach(function (ln) {
       drawLineFit(c, ln.t, 900, ln.f * k * u, maxTextW, x, s.y + ln.base * u, ln.color, "left");
-    });
-  }
-
-  function drawSideStripNoNumbers(c, s, pag, npg, pagAspect, npgAspect) {
-    var v = s.w;
-    var pagH = 0.417, npgH = 0.408;
-    var pagW = pagH * pagAspect, npgW = npgH * npgAspect;
-    var totalH = pagH + 0.178 + 0.005 + 0.18 + npgH + 0.189 + 0.005 + 0.203 + 0.53;
-    var scale = Math.min(1.12, s.h / (totalH * v));
-    var vv = v * scale;
-    var leftover = Math.max(0, s.h - totalH * vv);
-    var slot = leftover / 6;
-    var cx = s.x + s.w / 2;
-    var y = s.y + slot;
-
-    if (pag.naturalWidth) c.drawImage(pag, cx - pagW * vv / 2, y, pagW * vv, pagH * vv);
-    y += (pagH + 0.178) * vv + slot;
-    c.fillStyle = DIVIDER;
-    c.fillRect(cx - 0.3465 * vv, y, 0.693 * vv, Math.max(1, 0.0052 * vv));
-    y += (0.005 + 0.18) * vv + slot;
-    if (npg.naturalWidth) c.drawImage(npg, cx - npgW * vv / 2, y, npgW * vv, npgH * vv);
-    y += (npgH + 0.189) * vv + slot;
-    c.fillStyle = DIVIDER;
-    c.fillRect(cx - 0.3465 * vv, y, 0.693 * vv, Math.max(1, 0.0052 * vv));
-    y += (0.005 + 0.203) * vv + slot;
-
-    var maxTextW = s.w - 0.08 * vv;
-    var lines = [
-      { t: "Huwag umasa", f: 0.081, base: 0.1, color: RED },
-      { t: "sa sugal.", f: 0.081, base: 0.225, color: RED },
-      { t: "Tumawag sa:", f: 0.063, base: 0.336, color: BLUE },
-      { t: "(02) 8248 9568", f: 0.094, base: 0.491, color: BLUE }
-    ];
-    lines.forEach(function (ln) {
-      drawLineFit(c, ln.t, 900, ln.f * vv, maxTextW, cx, y + ln.base * vv, ln.color, "center");
     });
   }
 
