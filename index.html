@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
 <style>
-  button, select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  button, select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 44px; }
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
   * { box-sizing: border-box; }
   :root {
@@ -35,7 +35,7 @@
     --line: #d7dbe3;
     --accent: #0b3ba5;
     --accent-ink: #ffffff;
-    --cta: #e85d04;
+    --cta: #FF4D00;
     --cta-ink: #ffffff;
     --chip: #f2f4f8;
     --chip-on: #0b3ba5;
@@ -53,7 +53,7 @@
       --line: #2c3242;
       --accent: #5b84e8;
       --accent-ink: #0d1526;
-      --cta: #f06a12;
+      --cta: #FF4D00;
       --cta-ink: #ffffff;
       --chip: #252b38;
       --chip-on: #5b84e8;
@@ -73,9 +73,26 @@
   .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
   .intro { margin: 2px 2px 16px; }
   .intro h1 { font-size: 22px; font-weight: 900; margin: 0 0 4px; letter-spacing: .01em; }
-  .intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-  .intro .steps { margin-top: 8px; font-size: 13px; color: var(--muted); }
-  .intro .steps b { color: var(--ink); font-weight: 700; }
+  .intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 620px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .step-pill {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    border-radius: 999px; padding: 6px 14px 6px 7px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .step-pill .no {
+    width: 24px; height: 24px; border-radius: 50%; flex: none;
+    background: var(--accent); color: var(--accent-ink);
+    font-family: Montserrat, sans-serif; font-size: 12.5px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .step-pill.current { color: var(--ink); font-weight: 800; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .step-pill.done { color: var(--ink); }
+  .step-pill.done .no { background: #15803d; color: #fff; }
+  .step-pill:focus-visible, .btn:focus-visible, .chip:focus-visible, .logoopt:focus-visible,
+  .seg button:focus-visible, .lang-btn:focus-visible, .lang-opt:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px;
+  }
   .layout { display: grid; grid-template-columns: 352px 1fr; gap: 18px; align-items: start; }
   .panel {
     background: var(--panel);
@@ -96,10 +113,10 @@
     font-family: Montserrat, sans-serif; font-size: 12px; font-weight: 800;
     display: inline-flex; align-items: center; justify-content: center; flex: none;
   }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .chip {
     border: 1px solid var(--line); background: var(--chip); color: var(--ink);
-    border-radius: 10px; padding: 7px 11px; cursor: pointer;
+    border-radius: 10px; padding: 8px 11px; cursor: pointer; min-height: 52px;
     font-family: inherit; text-align: left; line-height: 1.25;
   }
   .chip .sz { font-family: Montserrat, sans-serif; font-weight: 800; font-size: 13px; display: block; }
@@ -113,21 +130,21 @@
   .custom { display: none; gap: 8px; align-items: center; margin-top: 10px; }
   .custom.show { display: flex; }
   .custom label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-  .custom input { width: 86px; }
+  .custom input { width: 92px; } .custom label { flex: 1; } .custom label input { flex: 1; min-width: 0; }
   input[type="text"], input[type="number"] {
     border: 1px solid var(--line); border-radius: 10px;
     background: var(--chip); color: var(--ink);
-    padding: 8px 11px; font-size: 15px; font-family: Montserrat, "Noto Sans TC", sans-serif;
+    padding: 8px 11px; font-size: 15px; min-height: 44px; font-family: Montserrat, "Noto Sans TC", sans-serif;
     outline: none; width: 100%;
   }
   input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); }
   .btn {
     border: 1px solid var(--line); background: var(--chip); color: var(--ink);
     border-radius: 11px; padding: 9px 14px; font-size: 14px; font-weight: 700;
-    font-family: inherit; cursor: pointer; min-height: 40px;
+    font-family: inherit; cursor: pointer; min-height: 44px;
   }
   .btn:active { transform: translateY(1px); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--panel); }
   .btn.cta { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); }
   .btn[disabled] { opacity: .45; cursor: not-allowed; }
   .btn.wide { width: 100%; }
@@ -136,7 +153,7 @@
   .seg button {
     flex: 1; border: 0; background: transparent; color: var(--muted);
     border-radius: 8px; padding: 8px 6px; font-size: 13.5px; font-weight: 700;
-    font-family: inherit; cursor: pointer; min-height: 38px; white-space: nowrap;
+    font-family: inherit; cursor: pointer; min-height: 44px; white-space: nowrap;
   }
   .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 5px rgba(20,28,50,.18); }
   .hint { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin: 8px 0 10px; }
@@ -144,7 +161,7 @@
   .zoomrow { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
   .zoomrow label { font-size: 13px; color: var(--muted); flex: none; }
   .zoomrow output { font-family: Montserrat, sans-serif; font-weight: 700; font-size: 13px; min-width: 48px; text-align: right; }
-  input[type="range"] { flex: 1; min-height: 36px; accent-color: var(--accent); }
+  input[type="range"] { flex: 1; min-height: 44px; accent-color: var(--accent); }
   .numfield { margin-bottom: 10px; }
   .numfield label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
   .numfield label .en { font-family: Montserrat, sans-serif; }
@@ -155,7 +172,7 @@
   .warn.show { display: block; }
   .check {
     display: flex; align-items: center; gap: 9px; font-size: 13.5px;
-    padding: 10px 2px; cursor: pointer; min-height: 40px;
+    padding: 10px 2px; cursor: pointer; min-height: 44px;
   }
   .check input { width: 19px; height: 19px; accent-color: var(--accent); flex: none; }
   .dlrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -194,9 +211,70 @@
   }
   .rules { margin-top: 16px; font-size: 12.5px; color: var(--muted); line-height: 1.7; padding: 0 2px; }
   .rules b { color: var(--ink); }
-  .intro-top { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
-  .langseg { flex: none; }
-  .langseg button { padding: 8px 13px; flex: none; }
+  .intro-top { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+  .intro-main { flex: 1; min-width: 0; }
+  .lang-wrap { position: relative; flex: none; }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 7px; height: 44px; min-height: 44px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 999px; padding: 0 13px; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .lang-btn svg { flex: none; }
+  .lang-menu {
+    position: absolute; right: 0; top: calc(100% + 8px); width: 176px; z-index: 60;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 6px; display: none;
+  }
+  .lang-menu.open { display: block; }
+  .lang-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink);
+    border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; text-align: left;
+  }
+  .lang-opt:hover { background: var(--chip); }
+  .lang-opt .check-mark { visibility: hidden; color: var(--accent); flex: none; }
+  .lang-opt[aria-checked="true"] { font-weight: 800; }
+  .lang-opt[aria-checked="true"] .check-mark { visibility: visible; }
+  .field-error { border-color: #d92d20 !important; box-shadow: 0 0 0 2px rgba(217,45,32,.35); }
+  .stage.empty { cursor: pointer; }
+  .empty-overlay {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; text-align: center;
+    padding: 24px; pointer-events: none; color: #5b6272;
+  }
+  .stage.empty .empty-overlay { display: flex; }
+  .empty-overlay .empty-icon {
+    width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.82);
+    display: flex; align-items: center; justify-content: center; color: #3c4356;
+    box-shadow: 0 8px 24px rgba(20,28,50,.16); margin-bottom: 4px;
+  }
+  .empty-overlay strong { font-size: 17px; color: #2b3142; }
+  .empty-overlay span { font-size: 13.5px; line-height: 1.5; max-width: 340px; }
+  .empty-overlay .empty-size { font-family: Montserrat, sans-serif; font-weight: 700; font-size: 12.5px; }
+  .success-box {
+    display: none; margin-top: 12px; border: 1px solid #15803d; border-radius: 12px;
+    padding: 12px; background: var(--chip);
+  }
+  .success-box.show { display: block; }
+  .success-box p { margin: 0 0 10px; font-size: 13px; line-height: 1.55; word-break: break-all; }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(10,14,24,.55);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--panel); color: var(--ink); border-radius: 18px; max-width: 420px; width: 100%;
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .modal-card h2 { margin: 0 0 10px; font-size: 19px; }
+  .modal-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.6; font-size: 14.5px; }
+  .modal-actions { display: grid; gap: 9px; }
+  .mobile-bar { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+  }
   .numfields { margin-top: 12px; }
   .numfields.hidden { display: none; }
   .logoopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -223,6 +301,18 @@
     .stage { padding: 14px; min-height: 300px; }
     canvas#preview { max-height: 58vh; }
     .intro h1 { font-size: 20px; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; }
+    .step-pill { justify-content: flex-start; width: 100%; }
+    .wrap { padding-bottom: calc(118px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    .mobile-bar {
+      display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+      background: var(--panel); border-top: 1px solid var(--line);
+      padding: 10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      box-shadow: 0 -8px 28px rgba(15,20,38,.18);
+    }
+    .mobile-bar .mobile-status { flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .mobile-bar .btn { flex: none; padding-left: 18px; padding-right: 18px; }
   }
 </style>
 </head>
@@ -230,33 +320,44 @@
 <div class="wrap">
   <header class="intro">
     <div class="intro-top">
-      <div>
+      <div class="intro-main">
         <h1 data-i18n="introTitle">White Strip Template Tool</h1>
-        <p data-i18n="introP">Drop in an image and the 20% white strip and the 21 badge at the top right are added automatically. Enter the approval numbers and download. The strip ratio and badge position are locked to the latest rules.</p>
-        <p class="steps" data-i18n-html="steps"><b>1</b> Choose size　<b>2</b> Add image　<b>3</b> Numbers &amp; logo　<b>4</b> Download</p>
+        <p data-i18n="introP">Drop in an image, enter the approval numbers, and download with the 20% white strip and 21 badge added automatically.</p>
       </div>
-      <div class="seg langseg" id="langSeg" role="group" data-i18n-aria="ariaLang" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-lang="zh" aria-pressed="false">繁體中文</button>
-        <button type="button" data-lang="tl" aria-pressed="false">Tagalog</button>
+      <div class="lang-wrap" id="langWrap">
+        <button class="lang-btn" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" data-i18n-aria="ariaLang" aria-label="Language">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <span id="langCode">EN</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="lang-menu" id="langMenu" role="menu" data-i18n-aria="ariaLang" aria-label="Language">
+          <button class="lang-opt" type="button" role="menuitemradio" data-lang="en" aria-checked="true"><span>English</span><svg class="check-mark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button class="lang-opt" type="button" role="menuitemradio" data-lang="zh" aria-checked="false"><span>繁體中文</span><svg class="check-mark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button class="lang-opt" type="button" role="menuitemradio" data-lang="tl" aria-checked="false"><span>Tagalog</span><svg class="check-mark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+        </div>
       </div>
     </div>
+    <nav class="steps" id="stepsNav" aria-label="Steps">
+      <button class="step-pill" type="button" data-target="groupSize"><span class="no">1</span><span data-i18n="stepSize">Choose size</span></button>
+      <button class="step-pill" type="button" data-target="groupImage"><span class="no">2</span><span data-i18n="stepImage">Add image</span></button>
+      <button class="step-pill" type="button" data-target="groupNumbers"><span class="no">3</span><span data-i18n="stepNumbers">Numbers &amp; logo</span></button>
+      <button class="step-pill" type="button" data-target="groupDownload"><span class="no">4</span><span data-i18n="stepDownload">Download</span></button>
+    </nav>
   </header>
 
   <div class="layout">
     <section class="panel" data-i18n-aria="ariaSettings" aria-label="Settings">
-      <div class="group">
+      <div class="group" id="groupSize">
         <h2><span class="no">1</span><span data-i18n="gSize">Choose size</span></h2>
         <div class="chips" id="presets"></div>
         <div class="custom" id="customRow">
           <label><span data-i18n="width">Width</span> <input type="number" id="customW" min="200" max="6000" step="1" value="1080" /></label>
           <span aria-hidden="true">×</span>
           <label><span data-i18n="height">Height</span> <input type="number" id="customH" min="200" max="6000" step="1" value="1350" /></label>
-          <button class="btn" id="customApply" type="button" data-i18n="apply">Apply</button>
         </div>
       </div>
 
-      <div class="group">
+      <div class="group" id="groupImage">
         <h2><span class="no">2</span><span data-i18n="gImage">Add image</span></h2>
         <button class="btn primary wide" id="pickBtn" type="button" data-i18n="pickImage">Choose image</button>
         <input type="file" id="fileInput" accept="image/*" hidden />
@@ -290,7 +391,7 @@
         <p class="hint" id="stripHint" data-i18n="stripHint">Auto rule: portrait and square use a bottom strip, landscape and wide formats use a right strip. The strip is 20% of the material. If the right strip is too tight on a wide banner, switch to bottom manually.</p>
       </div>
 
-      <div class="group">
+      <div class="group" id="groupNumbers">
         <h2><span class="no">4</span><span data-i18n="gNumbers">Approval numbers</span></h2>
         <div class="seg" id="numSeg" role="group" data-i18n-aria="ariaNumbers" aria-label="Approval numbers">
           <button type="button" data-num="with" aria-pressed="true" data-i18n="numWith">With numbers</button>
@@ -315,7 +416,7 @@
         <p class="hint" data-i18n="logoHint">Placed at the top left of the artwork, slightly smaller than the 21 badge at the top right, width adjusts automatically. Choose white for dark artwork and black for light artwork. The ArenaPlus × digiplus version is wider and shrinks automatically on narrow sizes so it never overlaps the 21 badge.</p>
       </div>
 
-      <div class="group">
+      <div class="group" id="groupDownload">
         <h2><span class="no">6</span><span data-i18n="gDownload">Download</span></h2>
         <label class="check">
           <input type="checkbox" id="compress" checked />
@@ -325,18 +426,44 @@
           <button class="btn cta" id="dlJpg" type="button" data-i18n="dlJpg">Download JPG</button>
           <button class="btn" id="dlPng" type="button" data-i18n="dlPng">Download PNG</button>
         </div>
-        <p class="status" id="status">Add an image to download. Output size matches the selected size.</p>
+        <p class="status" id="status" aria-live="polite">Add an image to download. Output size matches the selected size.</p>
+        <div class="success-box" id="successBox">
+          <p id="successText"></p>
+          <button class="btn wide" id="makeAnother" type="button" data-i18n="makeAnother">Make another</button>
+        </div>
       </div>
     </section>
 
     <section class="stage-col" data-i18n-aria="ariaPreview" aria-label="Preview">
-      <div class="stage" id="stage">
+      <div class="stage empty" id="stage" tabindex="0" role="button">
         <canvas id="preview" width="1080" height="1350"></canvas>
+        <div class="empty-overlay" aria-hidden="true">
+          <div class="empty-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+          <strong data-i18n="emptyTitle">Add your artwork</strong>
+          <span data-i18n="emptyHint">Drag an image here, or tap anywhere to choose one.</span>
+          <span class="empty-size" id="emptySize"></span>
+        </div>
       </div>
       <div class="infobar" id="infobar"></div>
       <p class="rules" data-i18n-html="rules"></p>
     </section>
   </div>
+</div>
+
+<div class="modal-backdrop" id="placeholderModal">
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="placeholderTitle" aria-describedby="placeholderBody">
+    <h2 id="placeholderTitle" data-i18n="placeholderTitle">Placeholder numbers still in use</h2>
+    <p id="placeholderBody" data-i18n="placeholderBody">The RGD or ASC number is still the placeholder 0123456. Replace it with the official approved number before use.</p>
+    <div class="modal-actions">
+      <button class="btn primary wide" id="placeholderBack" type="button" data-i18n="placeholderBack">Back to fill in numbers</button>
+      <button class="btn wide" id="placeholderAnyway" type="button" data-i18n="placeholderAnyway">Download anyway</button>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-status" id="mobileStatus" aria-live="polite"></div>
+  <button class="btn cta" id="dlJpgMobile" type="button" data-i18n="dlJpg">Download JPG</button>
 </div>
 
 <script>
@@ -366,15 +493,46 @@
     asc: "0123456",
     lang: "en",
     showNumbers: true,
-    logo: "white-landscape"
+    logo: "white-landscape",
+    logoManual: false,
+    compress: true,
+    downloaded: false
   };
+
+  /* Remember preferences only (never the RGD / ASC numbers). */
+  var PREFS_KEY = "whiteStripTemplatePrefs";
+  (function loadPrefs() {
+    try {
+      var raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      var pr = JSON.parse(raw);
+      if (["en", "zh", "tl"].indexOf(pr.lang) >= 0) state.lang = pr.lang;
+      if (pr.W >= 200 && pr.W <= 6000) state.W = Math.round(pr.W);
+      if (pr.H >= 200 && pr.H <= 6000) state.H = Math.round(pr.H);
+      if (pr.presetIndex >= 0 && pr.presetIndex < PRESETS.length) state.presetIndex = pr.presetIndex;
+      if (["auto", "bottom", "side"].indexOf(pr.stripMode) >= 0) state.stripMode = pr.stripMode;
+      if (typeof pr.showNumbers === "boolean") state.showNumbers = pr.showNumbers;
+      if (typeof pr.compress === "boolean") state.compress = pr.compress;
+      if (["white-landscape","black-landscape","white-stacked","black-stacked","digi-color-white","digi-color-black","digi-white","digi-black","none"].indexOf(pr.logo) >= 0) state.logo = pr.logo;
+      if (typeof pr.logoManual === "boolean") state.logoManual = pr.logoManual;
+    } catch (e) { /* private mode etc: run with defaults */ }
+  })();
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        lang: state.lang, W: state.W, H: state.H, presetIndex: state.presetIndex,
+        stripMode: state.stripMode, showNumbers: state.showNumbers,
+        compress: state.compress, logo: state.logo, logoManual: state.logoManual
+      }));
+    } catch (e) {}
+  }
 
   var I18N = {
     en: {
       docTitle: "White Strip Template Tool", introTitle: "White Strip Template Tool",
-      introP: "Drop in an image and the 20% white strip and the 21 badge at the top right are added automatically. Enter the approval numbers and download. The strip ratio and badge position are locked to the latest rules.",
-      steps: "<b>1</b> Choose size　<b>2</b> Add image　<b>3</b> Numbers &amp; logo　<b>4</b> Download",
-      gSize: "Choose size", presetPortrait: "Portrait post 4:5", presetSquare: "Square 1:1",
+      introP: "Drop in an image, enter the approval numbers, and download with the 20% white strip and 21 badge added automatically.",
+      stepSize: "Choose size", stepImage: "Add image", stepNumbers: "Numbers & logo", stepDownload: "Download",
+      gSize: "Choose size", presetPortrait: "Portrait 4:5", presetSquare: "Square 1:1",
       presetLandscape: "Landscape 16:9", presetStory: "Story 9:16", presetBanner: "Banner",
       presetCustom: "Custom size", custom: "Custom", width: "Width", height: "Height", apply: "Apply",
       gImage: "Add image", pickImage: "Choose image",
@@ -402,28 +560,33 @@
       stripOf: ", 20% of material",
       badgeNoteLogo: "Logo at the top left, 21 badge at the top right of the artwork",
       badgeNote: "21 badge at the top right of the artwork",
-      rules: "<b>Rules summary:</b> The white strip is 20% of the material, at the bottom for portrait and square, on the right for landscape and wide formats. Content order is fixed: PAGCOR, NPGH, Huwag umasa sa sugal., Tumawag sa: (02) 8248 9568, RGD Approval and ASC No. The 21 badge sits at the top right of the artwork, outside the strip. Placeholder numbers may be used for submission, but official approved numbers must be in place before actual use.",
+      rules: "<b>Rules summary:</b> The white strip is 20% of the material, at the bottom for portrait and square, on the right for landscape and wide formats. Content order is fixed: PAGCOR, NPGH, Huwag umasa sa sugal., Tumawag sa: (02) 8248 9568, RGD Approval and ASC No. The 21 badge sits at the top right of the artwork, outside the strip. Placeholder numbers may be used for submission, but official approved numbers must be in place before actual use. The strip ratio and badge position are locked to the latest rules.",
       canvasHint: "Drag an image here, or tap Choose image",
       statusNotImage: "That file is not an image. Please try another image.",
       statusLoaded: "Image placed. Check the settings, then download.",
       statusReadFail: "Could not read that image. Please try another.",
       statusGuard: "Add an image first, then download.",
       statusGenerating: "Generating JPG…",
-      statusDlPng: "Downloaded PNG, {w} × {h} px, {kb}.",
-      statusDlJpg: "Downloaded JPG, {w} × {h} px, {kb}.",
-      statusDlJpgOk: "Downloaded JPG, {w} × {h} px, {kb}, within 200KB.",
-      statusDlJpgCompressed: "Downloaded JPG, {w} × {h} px, compressed to {kb}, within 200KB.",
-      statusDlJpgTooBig: "Downloaded JPG, {kb}. The image has too much detail and exceeds 200KB even at the lowest quality. Try a smaller size.",
+      statusDlPng: "Downloaded {file}, {w} × {h} px, {kb}.",
+      statusDlJpg: "Downloaded {file}, {w} × {h} px, {kb}.",
+      statusDlJpgOk: "Downloaded {file}, {w} × {h} px, {kb}, within 200KB.",
+      statusDlJpgCompressed: "Downloaded {file}, {w} × {h} px, compressed to {kb}, within 200KB.",
+      statusDlJpgTooBig: "Downloaded {file}, {kb}. The image has too much detail and exceeds 200KB even at the lowest quality. Try a smaller size.",
       ariaSettings: "Settings", ariaPreview: "Preview", ariaFit: "Image fit",
       ariaStrip: "White strip position", ariaLang: "Language",
-      ariaNumbers: "Approval numbers", ariaLogo: "Logo"
+      ariaNumbers: "Approval numbers", ariaLogo: "Logo",
+      emptyTitle: "Add your artwork", emptyHint: "Drag an image here, or tap anywhere to choose one.",
+      placeholderTitle: "Placeholder numbers still in use",
+      placeholderBody: "The RGD or ASC number is still the placeholder 0123456 (or empty). Replace it with the official approved number before use, or download anyway if this is only for submission.",
+      placeholderBack: "Back to fill in numbers", placeholderAnyway: "Download anyway",
+      makeAnother: "Make another", successDone: "Done: {file} ({kb})"
     },
     zh: {
       docTitle: "白條模板工具", introTitle: "白條模板工具",
-      introP: "把圖片拖進來，自動加上 20% 白條和右上角 21 標誌，填上核准號碼就能下載。白條比例和標誌位置已按最新規則鎖定，不會被改壞。",
-      steps: "<b>1</b> 選尺寸　<b>2</b> 放圖片　<b>3</b> 號碼與 logo　<b>4</b> 下載",
-      gSize: "選擇尺寸", presetPortrait: "直式貼文 4:5", presetSquare: "方形 1:1",
-      presetLandscape: "橫式 16:9", presetStory: "直式限動 9:16", presetBanner: "Banner",
+      introP: "拖入圖片，填上核准號碼，即可下載已加上 20% 白條與 21 標誌的成品。",
+      stepSize: "選尺寸", stepImage: "放圖片", stepNumbers: "號碼與 logo", stepDownload: "下載",
+      gSize: "選擇尺寸", presetPortrait: "直式 4:5", presetSquare: "方形 1:1",
+      presetLandscape: "橫式 16:9", presetStory: "限動 9:16", presetBanner: "Banner",
       presetCustom: "自訂尺寸", custom: "自訂", width: "寬", height: "高", apply: "套用",
       gImage: "放入圖片", pickImage: "選擇圖片",
       imageHint: "也可以把圖片直接拖到右邊預覽區，或複製圖片後按 Ctrl+V 貼上。放好後可拖動圖片調整位置，滾輪或雙指縮放。",
@@ -450,27 +613,32 @@
       stripOf: "，佔 20%",
       badgeNoteLogo: "logo 在作品區左上角，21 標誌在右上角",
       badgeNote: "21 標誌在作品區右上角",
-      rules: "<b>規則摘要：</b>白條佔素材 20%，直式與方形在底部，橫式與寬幅在右側。內容順序固定為 PAGCOR、NPGH、Huwag umasa sa sugal.、Tumawag sa: (02) 8248 9568、RGD Approval 與 ASC No.。21 標誌固定在作品區右上角，白條外面。申請時可用佔位號碼，正式使用前必須換上已核准的號碼。",
+      rules: "<b>規則摘要：</b>白條佔素材 20%，直式與方形在底部，橫式與寬幅在右側。內容順序固定為 PAGCOR、NPGH、Huwag umasa sa sugal.、Tumawag sa: (02) 8248 9568、RGD Approval 與 ASC No.。21 標誌固定在作品區右上角，白條外面。申請時可用佔位號碼，正式使用前必須換上已核准的號碼。白條比例與標誌位置已按最新規則鎖定。",
       canvasHint: "把圖片拖進來，或點「選擇圖片」",
       statusNotImage: "這個檔案不是圖片，請換一張圖片再試。",
       statusLoaded: "圖片已放好，確認設定後即可下載。",
       statusReadFail: "圖片讀取失敗，請換一張再試。",
       statusGuard: "請先放入圖片，再下載成品。",
       statusGenerating: "正在產生 JPG…",
-      statusDlPng: "已下載 PNG，{w} × {h} px，{kb}。",
-      statusDlJpg: "已下載 JPG，{w} × {h} px，{kb}。",
-      statusDlJpgOk: "已下載 JPG，{w} × {h} px，{kb}，在 200KB 內。",
-      statusDlJpgCompressed: "已下載 JPG，{w} × {h} px，壓縮至 {kb}，在 200KB 內。",
-      statusDlJpgTooBig: "已下載 JPG，{kb}。圖片細節太多，已用最低品質仍超過 200KB，建議改用較小尺寸。",
+      statusDlPng: "已下載 {file}，{w} × {h} px，{kb}。",
+      statusDlJpg: "已下載 {file}，{w} × {h} px，{kb}。",
+      statusDlJpgOk: "已下載 {file}，{w} × {h} px，{kb}，在 200KB 內。",
+      statusDlJpgCompressed: "已下載 {file}，{w} × {h} px，壓縮至 {kb}，在 200KB 內。",
+      statusDlJpgTooBig: "已下載 {file}，{kb}。圖片細節太多，已用最低品質仍超過 200KB，建議改用較小尺寸。",
       ariaSettings: "設定", ariaPreview: "預覽", ariaFit: "圖片填放方式",
       ariaStrip: "白條位置", ariaLang: "語言",
-      ariaNumbers: "核准號碼", ariaLogo: "Logo"
+      ariaNumbers: "核准號碼", ariaLogo: "Logo",
+      emptyTitle: "放入你的圖片", emptyHint: "把圖片拖到這裡，或點任意位置選擇圖片。",
+      placeholderTitle: "仍在使用佔位號碼",
+      placeholderBody: "RGD 或 ASC 號碼仍是佔位號碼 0123456（或空白）。正式使用前請換上已核准的正式號碼；若只是送審用，也可以仍要下載。",
+      placeholderBack: "回到填寫號碼", placeholderAnyway: "仍要下載",
+      makeAnother: "再做一張", successDone: "完成：{file}（{kb}）"
     },
     tl: {
       docTitle: "White Strip Template Tool", introTitle: "White Strip Template Tool",
-      introP: "I-drag ang larawan at awtomatikong madadagdag ang 20% white strip at ang 21 badge sa kanang itaas. Ilagay ang approval numbers at i-download. Naka-lock ang sukat ng white strip at posisyon ng badge ayon sa pinakabagong patakaran.",
-      steps: "<b>1</b> Pumili ng sukat　<b>2</b> Ilagay ang larawan　<b>3</b> Numero at logo　<b>4</b> I-download",
-      gSize: "Pumili ng sukat", presetPortrait: "Portrait post 4:5", presetSquare: "Square 1:1",
+      introP: "I-drag ang larawan, ilagay ang approval numbers, at i-download na may 20% white strip at 21 badge.",
+      stepSize: "Pumili ng sukat", stepImage: "Ilagay ang larawan", stepNumbers: "Numero at logo", stepDownload: "I-download",
+      gSize: "Pumili ng sukat", presetPortrait: "Portrait 4:5", presetSquare: "Square 1:1",
       presetLandscape: "Landscape 16:9", presetStory: "Story 9:16", presetBanner: "Banner",
       presetCustom: "Custom na sukat", custom: "Custom", width: "Lapad", height: "Taas", apply: "Gamitin",
       gImage: "Ilagay ang larawan", pickImage: "Pumili ng larawan",
@@ -498,21 +666,26 @@
       stripOf: ", 20% ng materyal",
       badgeNoteLogo: "Logo sa kaliwang itaas, 21 badge sa kanang itaas ng artwork",
       badgeNote: "21 badge sa kanang itaas ng artwork",
-      rules: "<b>Buod ng patakaran:</b> 20% ng materyal ang white strip, nasa ibaba para sa portrait at square, nasa kanan para sa landscape at malapad na format. Naka-fix ang pagkakasunod: PAGCOR, NPGH, Huwag umasa sa sugal., Tumawag sa: (02) 8248 9568, RGD Approval at ASC No. Nasa kanang itaas ng artwork ang 21 badge, sa labas ng strip. Maaaring gumamit ng placeholder numbers sa pagsusumite, ngunit kailangang opisyal na aprubadong numero ang gamitin bago ang aktuwal na paggamit.",
+      rules: "<b>Buod ng patakaran:</b> 20% ng materyal ang white strip, nasa ibaba para sa portrait at square, nasa kanan para sa landscape at malapad na format. Naka-fix ang pagkakasunod: PAGCOR, NPGH, Huwag umasa sa sugal., Tumawag sa: (02) 8248 9568, RGD Approval at ASC No. Nasa kanang itaas ng artwork ang 21 badge, sa labas ng strip. Maaaring gumamit ng placeholder numbers sa pagsusumite, ngunit kailangang opisyal na aprubadong numero ang gamitin bago ang aktuwal na paggamit. Naka-lock ang sukat ng white strip at posisyon ng badge ayon sa pinakabagong patakaran.",
       canvasHint: "I-drag ang larawan dito, o pindutin ang Pumili ng larawan",
       statusNotImage: "Hindi larawan ang file na iyan. Sumubok ng ibang larawan.",
       statusLoaded: "Nailagay na ang larawan. Suriin ang settings, pagkatapos ay i-download.",
       statusReadFail: "Hindi mabasa ang larawan. Sumubok ng iba.",
       statusGuard: "Maglagay muna ng larawan bago mag-download.",
       statusGenerating: "Ginagawa ang JPG…",
-      statusDlPng: "Na-download ang PNG, {w} × {h} px, {kb}.",
-      statusDlJpg: "Na-download ang JPG, {w} × {h} px, {kb}.",
-      statusDlJpgOk: "Na-download ang JPG, {w} × {h} px, {kb}, nasa loob ng 200KB.",
-      statusDlJpgCompressed: "Na-download ang JPG, {w} × {h} px, na-compress sa {kb}, nasa loob ng 200KB.",
-      statusDlJpgTooBig: "Na-download ang JPG, {kb}. Masyadong detalyado ang larawan at lumampas sa 200KB kahit sa pinakamababang quality. Sumubok ng mas maliit na sukat.",
+      statusDlPng: "Na-download ang {file}, {w} × {h} px, {kb}.",
+      statusDlJpg: "Na-download ang {file}, {w} × {h} px, {kb}.",
+      statusDlJpgOk: "Na-download ang {file}, {w} × {h} px, {kb}, nasa loob ng 200KB.",
+      statusDlJpgCompressed: "Na-download ang {file}, {w} × {h} px, na-compress sa {kb}, nasa loob ng 200KB.",
+      statusDlJpgTooBig: "Na-download ang {file}, {kb}. Masyadong detalyado ang larawan at lumampas sa 200KB kahit sa pinakamababang quality. Sumubok ng mas maliit na sukat.",
       ariaSettings: "Settings", ariaPreview: "Preview", ariaFit: "Pagkakasya ng larawan",
       ariaStrip: "Posisyon ng white strip", ariaLang: "Wika",
-      ariaNumbers: "Approval numbers", ariaLogo: "Logo"
+      ariaNumbers: "Approval numbers", ariaLogo: "Logo",
+      emptyTitle: "Ilagay ang iyong artwork", emptyHint: "I-drag ang larawan dito, o pindutin kahit saan para pumili.",
+      placeholderTitle: "Placeholder numbers pa rin ang gamit",
+      placeholderBody: "Placeholder pa rin ang 0123456 (o walang laman) sa RGD o ASC number. Palitan ng opisyal na aprubadong numero bago gamitin, o i-download pa rin kung para sa pagsusumite lang ito.",
+      placeholderBack: "Bumalik sa paglalagay ng numero", placeholderAnyway: "I-download pa rin",
+      makeAnother: "Gumawa ng isa pa", successDone: "Tapos na: {file} ({kb})"
     }
   };
 
@@ -537,7 +710,12 @@
 
   var statusState = { key: "statusReady", params: {} };
   var fileState = { key: "fileNone", params: {} };
-  function renderStatus() { statusEl.textContent = t(statusState.key, statusState.params); }
+  function renderStatus() {
+    var txt = t(statusState.key, statusState.params);
+    statusEl.textContent = txt;
+    var ms = document.getElementById("mobileStatus");
+    if (ms) ms.textContent = txt;
+  }
   function renderFileInfo() { fileInfo.textContent = t(fileState.key, fileState.params); }
   function setStatus(key, params) { statusState = { key: key, params: params || {} }; renderStatus(); }
   function setFileInfo(key, params) { fileState = { key: key, params: params || {} }; renderFileInfo(); }
@@ -877,17 +1055,6 @@
     } else {
       c.fillStyle = "#D9DBE1";
       c.fillRect(g.art.x, g.art.y, g.art.w, g.art.h);
-      var fs = Math.max(18, Math.min(g.art.w, g.art.h) * 0.052);
-      c.fillStyle = "#848A99";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      setFont(c, 800, fs);
-      c.fillText("ARTWORK AREA", g.art.x + g.art.w / 2, g.art.y + g.art.h / 2 - fs * 0.75);
-      setFont(c, 700, fs * 0.82);
-      c.fillText(g.art.w + " × " + g.art.h + " px (80%)", g.art.x + g.art.w / 2, g.art.y + g.art.h / 2 + fs * 0.35);
-      c.font = "500 " + Math.max(13, fs * 0.42) + "px " +
-        (state.lang === "zh" ? "'Noto Sans TC', sans-serif" : "Montserrat, sans-serif");
-      c.fillText(t("canvasHint"), g.art.x + g.art.w / 2, g.art.y + g.art.h / 2 + fs * 1.35);
     }
     c.restore();
     drawBadge(c, g);
@@ -914,6 +1081,33 @@
     var placeholder = state.rgd.trim() === "0123456" || state.asc.trim() === "0123456" ||
       state.rgd.trim() === "" || state.asc.trim() === "";
     warn.classList.toggle("show", state.showNumbers && placeholder);
+    stage.classList.toggle("empty", !state.img);
+    if (state.img) { stage.removeAttribute("role"); stage.removeAttribute("tabindex"); }
+    else {
+      stage.setAttribute("role", "button"); stage.setAttribute("tabindex", "0");
+      stage.setAttribute("aria-label", t("emptyTitle") + ". " + t("emptyHint"));
+    }
+    var es = document.getElementById("emptySize");
+    if (es) es.textContent = state.W + " × " + state.H + " px · " + t("artworkArea") + " " + g.art.w + " × " + g.art.h;
+    updateSteps(placeholder);
+  }
+
+  function updateSteps(placeholder) {
+    var numbersDone = !state.showNumbers || !placeholder;
+    var done = [true, !!state.img, !!state.img && numbersDone, !!state.downloaded];
+    var current = done.indexOf(false);
+    if (current < 0) current = 3;
+    Array.prototype.forEach.call(document.querySelectorAll(".step-pill"), function (pill, i) {
+      var isDone = done[i] && i !== current || (i === 3 && state.downloaded);
+      /* Step 1 size is pre-selected, so it reads as done and step 2 is current first. */
+      pill.classList.toggle("done", !!isDone);
+      pill.classList.toggle("current", i === current && !state.downloaded);
+      if (i === current && !state.downloaded) pill.setAttribute("aria-current", "step");
+      else pill.removeAttribute("aria-current");
+      pill.querySelector(".no").innerHTML = isDone
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+        : String(i + 1);
+    });
   }
 
   /* Presets */
@@ -924,7 +1118,7 @@
     var b = document.createElement("button");
     b.type = "button";
     b.className = "chip";
-    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.setAttribute("aria-pressed", i === state.presetIndex ? "true" : "false");
     b.innerHTML = '<span class="sz">' + (p.w ? p.w + " × " + p.h : t("custom")) + '</span><span class="lb">' + t(p.labelKey) + "</span>";
     presetChips.push(b);
     b.addEventListener("click", function () {
@@ -940,9 +1134,16 @@
         document.getElementById("customW").value = state.W;
         document.getElementById("customH").value = state.H;
       }
+      savePrefs();
     });
     presetsEl.appendChild(b);
   });
+
+  if (!PRESETS[state.presetIndex].w) {
+    customRow.classList.add("show");
+    document.getElementById("customW").value = state.W;
+    document.getElementById("customH").value = state.H;
+  }
 
   function setSize(w, h) {
     state.W = Math.max(200, Math.min(6000, Math.round(w) || 1080));
@@ -951,10 +1152,17 @@
     draw();
   }
 
-  document.getElementById("customApply").addEventListener("click", function () {
-    setSize(parseInt(document.getElementById("customW").value, 10),
-            parseInt(document.getElementById("customH").value, 10));
-  });
+  var customTimer = null;
+  function customLive() {
+    clearTimeout(customTimer);
+    customTimer = setTimeout(function () {
+      var w = parseInt(document.getElementById("customW").value, 10);
+      var h = parseInt(document.getElementById("customH").value, 10);
+      if (w >= 200 && w <= 6000 && h >= 200 && h <= 6000) { setSize(w, h); savePrefs(); }
+    }, 250);
+  }
+  document.getElementById("customW").addEventListener("input", customLive);
+  document.getElementById("customH").addEventListener("input", customLive);
 
   /* Segmented controls */
   function segWire(id, attr, fn) {
@@ -969,13 +1177,69 @@
     });
   }
   segWire("fitSeg", "data-fit", function (v) { state.fit = v; applyFit(); draw(); });
-  segWire("stripSeg", "data-strip", function (v) { state.stripMode = v; applyFit(); draw(); });
-  segWire("langSeg", "data-lang", function (v) { state.lang = v; applyLang(); });
+  segWire("stripSeg", "data-strip", function (v) { state.stripMode = v; applyFit(); draw(); savePrefs(); });
   segWire("numSeg", "data-num", function (v) {
     state.showNumbers = v === "with";
     document.getElementById("numFields").classList.toggle("hidden", !state.showNumbers);
-    draw();
+    draw(); savePrefs();
   });
+  document.getElementById("compress").addEventListener("change", function (e) {
+    state.compress = e.target.checked; savePrefs();
+  });
+
+  /* Language globe dropdown */
+  var langBtn = document.getElementById("langBtn");
+  var langMenu = document.getElementById("langMenu");
+  var LANG_CODES = { en: "EN", zh: "繁", tl: "TL" };
+  function setLangMenu(open) {
+    langMenu.classList.toggle("open", open);
+    langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function syncLangUI() {
+    document.getElementById("langCode").textContent = LANG_CODES[state.lang] || "EN";
+    Array.prototype.forEach.call(langMenu.querySelectorAll(".lang-opt"), function (o) {
+      o.setAttribute("aria-checked", o.getAttribute("data-lang") === state.lang ? "true" : "false");
+    });
+  }
+  langBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    setLangMenu(!langMenu.classList.contains("open"));
+  });
+  Array.prototype.forEach.call(langMenu.querySelectorAll(".lang-opt"), function (o) {
+    o.addEventListener("click", function () {
+      state.lang = o.getAttribute("data-lang");
+      setLangMenu(false);
+      applyLang(); savePrefs();
+      langBtn.focus();
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (!document.getElementById("langWrap").contains(e.target)) setLangMenu(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && langMenu.classList.contains("open")) {
+      setLangMenu(false); langBtn.focus();
+    }
+  });
+
+  /* Step pills scroll to their section */
+  Array.prototype.forEach.call(document.querySelectorAll(".step-pill"), function (pill) {
+    pill.addEventListener("click", function () {
+      var target = document.getElementById(pill.getAttribute("data-target"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  /* Restore segmented / toggle UI from remembered prefs */
+  function syncSeg(id, attr, value) {
+    Array.prototype.forEach.call(document.getElementById(id).children, function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute(attr) === value ? "true" : "false");
+    });
+  }
+  syncSeg("stripSeg", "data-strip", state.stripMode);
+  syncSeg("numSeg", "data-num", state.showNumbers ? "with" : "without");
+  document.getElementById("numFields").classList.toggle("hidden", !state.showNumbers);
+  document.getElementById("compress").checked = state.compress;
 
   /* Logo options with live thumbnails, in two groups:
      ArenaPlus only, and ArenaPlus × digiplus, plus no logo. */
@@ -1006,12 +1270,11 @@
       '</span><span class="lb">' + t(opt.labelKey) + "</span>";
     b.addEventListener("click", function () {
       state.logo = opt.id;
-      logoOptBtns.forEach(function (x) {
-        x.btn.setAttribute("aria-pressed", x.btn === b ? "true" : "false");
-      });
-      draw();
+      state.logoManual = true;
+      syncLogoUI();
+      draw(); savePrefs();
     });
-    logoOptBtns.push({ btn: b, labelKey: opt.labelKey });
+    logoOptBtns.push({ btn: b, labelKey: opt.labelKey, id: opt.id });
     parent.appendChild(b);
   }
   LOGO_GROUPS.forEach(function (group) {
@@ -1025,6 +1288,11 @@
     logoOptsEl.appendChild(grid);
     group.options.forEach(function (opt) { addLogoOption(opt, grid); });
   });
+  function syncLogoUI() {
+    logoOptBtns.forEach(function (x) {
+      x.btn.setAttribute("aria-pressed", x.id === state.logo ? "true" : "false");
+    });
+  }
   var noneGrid = document.createElement("div");
   noneGrid.className = "logoopts wide";
   logoOptsEl.appendChild(noneGrid);
@@ -1052,6 +1320,7 @@
     logoOptBtns.forEach(function (o) {
       o.btn.querySelector(".lb").textContent = t(o.labelKey);
     });
+    syncLangUI();
     renderStatus();
     renderFileInfo();
     draw();
@@ -1074,10 +1343,14 @@
 
   /* Numbers */
   document.getElementById("rgdInput").addEventListener("input", function (e) {
-    state.rgd = e.target.value; draw();
+    state.rgd = e.target.value;
+    if (state.rgd.trim() && state.rgd.trim() !== "0123456") e.target.classList.remove("field-error");
+    draw();
   });
   document.getElementById("ascInput").addEventListener("input", function (e) {
-    state.asc = e.target.value; draw();
+    state.asc = e.target.value;
+    if (state.asc.trim() && state.asc.trim() !== "0123456") e.target.classList.remove("field-error");
+    draw();
   });
 
   /* Image loading */
@@ -1087,6 +1360,61 @@
     if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
     fileInput.value = "";
   });
+
+  /* Suggest black/white logo from brightness under the top-left logo area.
+     Only until the user picks a logo manually. */
+  var LOGO_PAIRS = {
+    "white-landscape": ["white-landscape", "black-landscape"],
+    "black-landscape": ["white-landscape", "black-landscape"],
+    "white-stacked": ["white-stacked", "black-stacked"],
+    "black-stacked": ["white-stacked", "black-stacked"],
+    "digi-color-white": ["digi-color-white", "digi-color-black"],
+    "digi-color-black": ["digi-color-white", "digi-color-black"],
+    "digi-white": ["digi-white", "digi-black"],
+    "digi-black": ["digi-white", "digi-black"]
+  };
+  function suggestLogo() {
+    if (state.logoManual || !state.img || !LOGO_PAIRS[state.logo]) return;
+    try {
+      var g = geometry();
+      var small = document.createElement("canvas");
+      var sw = 160, sh = Math.max(1, Math.round(160 * state.img.naturalHeight / state.img.naturalWidth));
+      small.width = sw; small.height = sh;
+      var sc = small.getContext("2d");
+      sc.drawImage(state.img, 0, 0, sw, sh);
+      var px = sc.getImageData(0, 0, sw, sh).data;
+      var bgRgb = [255, 255, 255];
+      var m = /^#([0-9a-f]{6})$/i.exec(state.bg || "");
+      if (m) bgRgb = [parseInt(m[1].slice(0,2),16), parseInt(m[1].slice(2,4),16), parseInt(m[1].slice(4,6),16)];
+      var cx = g.art.x + g.art.w / 2 + state.dx;
+      var cy = g.art.y + g.art.h / 2 + state.dy;
+      var total = 0, count = 0;
+      for (var j = 0; j < 10; j++) {
+        for (var i = 0; i < 24; i++) {
+          var ax = g.art.x + g.art.w * 0.34 * (i + 0.5) / 24;
+          var ay = g.art.y + g.art.h * 0.14 * (j + 0.5) / 10;
+          var ix = (ax - cx) / state.imgScale + state.img.naturalWidth / 2;
+          var iy = (ay - cy) / state.imgScale + state.img.naturalHeight / 2;
+          var r, gg, b;
+          if (ix < 0 || iy < 0 || ix >= state.img.naturalWidth || iy >= state.img.naturalHeight) {
+            r = bgRgb[0]; gg = bgRgb[1]; b = bgRgb[2];
+          } else {
+            var sx = Math.min(sw - 1, Math.floor(ix / state.img.naturalWidth * sw));
+            var sy = Math.min(sh - 1, Math.floor(iy / state.img.naturalHeight * sh));
+            var o = (sy * sw + sx) * 4, a = px[o + 3] / 255;
+            r = px[o] * a + bgRgb[0] * (1 - a);
+            gg = px[o + 1] * a + bgRgb[1] * (1 - a);
+            b = px[o + 2] * a + bgRgb[2] * (1 - a);
+          }
+          total += (0.2126 * r + 0.7152 * gg + 0.0722 * b) / 255;
+          count++;
+        }
+      }
+      var pair = LOGO_PAIRS[state.logo];
+      state.logo = total / count > 0.55 ? pair[1] : pair[0];
+      syncLogoUI(); savePrefs();
+    } catch (e) { /* keep current logo */ }
+  }
 
   function loadFile(file) {
     if (!file || file.type.indexOf("image/") !== 0) {
@@ -1098,7 +1426,10 @@
     im.onload = function () {
       state.img = im;
       state.imgName = file.name || "";
+      state.downloaded = false;
+      document.getElementById("successBox").classList.remove("show");
       applyFit();
+      suggestLogo();
       draw();
       setFileInfo("fileLoaded", {
         name: state.imgName || "image", w: im.naturalWidth, h: im.naturalHeight
@@ -1136,6 +1467,15 @@
         loadFile(items[i].getAsFile());
         break;
       }
+    }
+  });
+
+  stage.addEventListener("click", function () {
+    if (!state.img) fileInput.click();
+  });
+  stage.addEventListener("keydown", function (e) {
+    if (!state.img && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault(); fileInput.click();
     }
   });
 
@@ -1259,44 +1599,56 @@
     return false;
   }
 
-  document.getElementById("dlPng").addEventListener("click", function () {
-    if (!guardImage()) return;
+  function finishDownload(key, params, filename, bytes) {
+    state.downloaded = true;
+    params.file = filename;
+    setStatus(key, params);
+    document.getElementById("successText").textContent =
+      t("successDone", { file: filename, kb: kb(bytes) });
+    document.getElementById("successBox").classList.add("show");
+    draw();
+  }
+
+  function downloadPng() {
     var off = renderExport();
     toBlobP(off, "image/png").then(function (blob) {
-      saveBlob(blob, fileBase() + ".png");
-      setStatus("statusDlPng", { w: state.W, h: state.H, kb: kb(blob.size) });
+      var name = fileBase() + ".png";
+      saveBlob(blob, name);
+      finishDownload("statusDlPng", { w: state.W, h: state.H, kb: kb(blob.size) }, name, blob.size);
     });
-  });
+  }
 
-  document.getElementById("dlJpg").addEventListener("click", function () {
-    if (!guardImage()) return;
+  function downloadJpg() {
     var off = renderExport();
     var compress = document.getElementById("compress").checked;
     setStatus("statusGenerating");
     if (!compress) {
       toBlobP(off, "image/jpeg", 0.92).then(function (blob) {
-        saveBlob(blob, fileBase() + ".jpg");
-        setStatus("statusDlJpg", { w: state.W, h: state.H, kb: kb(blob.size) });
+        var name = fileBase() + ".jpg";
+        saveBlob(blob, name);
+        finishDownload("statusDlJpg", { w: state.W, h: state.H, kb: kb(blob.size) }, name, blob.size);
       });
       return;
     }
     var LIMIT = 200 * 1024;
     toBlobP(off, "image/jpeg", 0.92).then(function (first) {
       if (first.size <= LIMIT) {
-        saveBlob(first, fileBase() + ".jpg");
-        setStatus("statusDlJpgOk", { w: state.W, h: state.H, kb: kb(first.size) });
+        var name = fileBase() + ".jpg";
+        saveBlob(first, name);
+        finishDownload("statusDlJpgOk", { w: state.W, h: state.H, kb: kb(first.size) }, name, first.size);
         return;
       }
       var lo = 0.05, hi = 0.92, best = null;
       var step = function (n) {
         if (n === 0) {
+          var name = fileBase() + ".jpg";
           if (best) {
-            saveBlob(best, fileBase() + ".jpg");
-            setStatus("statusDlJpgCompressed", { w: state.W, h: state.H, kb: kb(best.size) });
+            saveBlob(best, name);
+            finishDownload("statusDlJpgCompressed", { w: state.W, h: state.H, kb: kb(best.size) }, name, best.size);
           } else {
             toBlobP(off, "image/jpeg", 0.05).then(function (blob) {
-              saveBlob(blob, fileBase() + ".jpg");
-              setStatus("statusDlJpgTooBig", { kb: kb(blob.size) });
+              saveBlob(blob, name);
+              finishDownload("statusDlJpgTooBig", { kb: kb(blob.size) }, name, blob.size);
             });
           }
           return;
@@ -1309,6 +1661,73 @@
       };
       step(9);
     });
+  }
+
+  /* Placeholder-number interception */
+  var pendingDownload = null;
+  var placeholderModal = document.getElementById("placeholderModal");
+  function numbersPlaceholder() {
+    if (!state.showNumbers) return false;
+    var bad = function (v) { return !v.trim() || v.trim() === "0123456"; };
+    return bad(state.rgd) || bad(state.asc);
+  }
+  function requestDownload(kind) {
+    if (!guardImage()) return;
+    if (numbersPlaceholder()) {
+      pendingDownload = kind;
+      placeholderModal.classList.add("open");
+      document.getElementById("placeholderBack").focus();
+      return;
+    }
+    if (kind === "png") downloadPng(); else downloadJpg();
+  }
+  function closePlaceholder() {
+    placeholderModal.classList.remove("open");
+    pendingDownload = null;
+  }
+  document.getElementById("placeholderBack").addEventListener("click", function () {
+    closePlaceholder();
+    document.getElementById("groupNumbers").scrollIntoView({ behavior: "smooth", block: "start" });
+    var rgd = document.getElementById("rgdInput");
+    var asc = document.getElementById("ascInput");
+    var bad = function (v) { return !v.trim() || v.trim() === "0123456"; };
+    if (bad(state.rgd)) rgd.classList.add("field-error");
+    if (bad(state.asc)) asc.classList.add("field-error");
+    setTimeout(function () { (bad(state.rgd) ? rgd : asc).focus(); }, 350);
+  });
+  document.getElementById("placeholderAnyway").addEventListener("click", function () {
+    var kind = pendingDownload;
+    closePlaceholder();
+    if (kind === "png") downloadPng(); else if (kind === "jpg") downloadJpg();
+  });
+  placeholderModal.addEventListener("click", function (e) {
+    if (e.target === placeholderModal) closePlaceholder();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && placeholderModal.classList.contains("open")) closePlaceholder();
+  });
+
+  document.getElementById("dlPng").addEventListener("click", function () { requestDownload("png"); });
+  document.getElementById("dlJpg").addEventListener("click", function () { requestDownload("jpg"); });
+  document.getElementById("dlJpgMobile").addEventListener("click", function () { requestDownload("jpg"); });
+
+  /* Make another: keep size and logo, clear image and numbers only */
+  document.getElementById("makeAnother").addEventListener("click", function () {
+    state.img = null;
+    state.imgName = "";
+    state.dx = 0; state.dy = 0; state.imgScale = 1;
+    state.downloaded = false;
+    state.rgd = "0123456"; state.asc = "0123456";
+    document.getElementById("rgdInput").value = "0123456";
+    document.getElementById("ascInput").value = "0123456";
+    document.getElementById("rgdInput").classList.remove("field-error");
+    document.getElementById("ascInput").classList.remove("field-error");
+    document.getElementById("successBox").classList.remove("show");
+    syncZoom();
+    setFileInfo("fileNone");
+    setStatus("statusReady");
+    draw();
+    stage.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   /* Fonts then first draw */
