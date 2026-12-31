@@ -1213,8 +1213,9 @@
     }
   }
 
-  /* Without approval numbers the remaining content scales up and spreads
-     out so the strip stays filled, with no empty band left behind. */
+  /* Without approval numbers the logos and type scale up to use the
+     width, while the four text lines stay tightly grouped and centred
+     (see below) rather than spreading over the full strip height. */
   function drawBottomStripNoNumbers(c, s, pag, npg, pagAspect, npgAspect) {
     var u = s.h;
     var textW1 = Math.max(
@@ -1248,11 +1249,21 @@
     x += divT + gapPx;
 
     var maxTextW = s.x + s.w - x - 0.05 * u;
+    /* The four lines stay grouped as one tight block, vertically
+       centred in the strip, instead of spreading out to fill the
+       height the approval numbers would have taken. Line spacing
+       follows the (scaled) font sizes, close to the with-numbers
+       layout, and the block is centred on its visual height
+       (cap top of the first line to the last baseline). */
+    var lineGaps = [0.11, 0.10, 0.135];
+    var span = (lineGaps[0] + lineGaps[1] + lineGaps[2]) * k;
+    var capH = 0.096 * k * 0.72;
+    var firstBase = 0.5 - span / 2 + capH / 2;
     var lines = [
-      { t: "Huwag umasa", f: 0.096, base: 0.27, color: RED },
-      { t: "sa sugal.", f: 0.096, base: 0.43, color: RED },
-      { t: "Tumawag sa:", f: 0.081, base: 0.575, color: BLUE },
-      { t: "(02) 8248 9568", f: 0.119, base: 0.77, color: BLUE }
+      { t: "Huwag umasa", f: 0.096, base: firstBase, color: RED },
+      { t: "sa sugal.", f: 0.096, base: firstBase + lineGaps[0] * k, color: RED },
+      { t: "Tumawag sa:", f: 0.081, base: firstBase + (lineGaps[0] + lineGaps[1]) * k, color: BLUE },
+      { t: "(02) 8248 9568", f: 0.119, base: firstBase + span, color: BLUE }
     ];
     lines.forEach(function (ln) {
       drawLineFit(c, ln.t, 900, ln.f * k * u, maxTextW, x, s.y + ln.base * u, ln.color, "left");
