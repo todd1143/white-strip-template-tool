@@ -938,7 +938,9 @@
   }
 
   var canvas = document.getElementById("preview");
-  var ctx = canvas.getContext("2d");
+  /* Opaque canvas: the scene always fills every pixel, and alpha:false
+     lets Safari composite and capture it without an alpha blend pass. */
+  var ctx = canvas.getContext("2d", { alpha: false });
   var stage = document.getElementById("stage");
   var infobar = document.getElementById("infobar");
   var statusEl = document.getElementById("status");
@@ -1287,9 +1289,9 @@
      both share the same center line. On narrow artwork both shrink
      together so they never overlap. The logo assets are trimmed tight
      to their artwork, so no transparent padding offsets the left edge. */
-  function drawBadge(c, g) {
+  function badgeGeometry(g) {
     var badge = assets.badge21;
-    if (!badge.naturalWidth) return;
+    if (!badge.naturalWidth) return null;
     var badgeAspect = badge.naturalWidth / badge.naturalHeight;
     var logo = state.logo !== "none" ? assets[LOGO_ASSETS[state.logo]] : null;
     var logoAspect = logo && logo.naturalWidth ? logo.naturalWidth / logo.naturalHeight : 0;
@@ -1299,15 +1301,23 @@
        + a minimum gap between them (0.3h). */
     var widthDivisor = badgeAspect + logoHFactor * logoAspect + (logoAspect ? 0.66 : 0.36);
     var h = Math.min(nominalH, 0.16 * g.art.h, g.art.w / widthDivisor);
-    var w = h * badgeAspect;
     var margin = 0.18 * h;
-    var xBadge = g.art.x + g.art.w - margin - w;
-    var y = g.art.y + margin;
-    if (logoAspect) {
-      var logoH = logoHFactor * h;
-      c.drawImage(logo, g.art.x + margin, y + (h - logoH) / 2, logoAspect * logoH, logoH);
+    return {
+      badge: badge, logo: logo, logoAspect: logoAspect, logoHFactor: logoHFactor,
+      h: h, w: h * badgeAspect, margin: margin,
+      xBadge: g.art.x + g.art.w - margin - h * badgeAspect,
+      y: g.art.y + margin
+    };
+  }
+
+  function drawBadge(c, g) {
+    var b = badgeGeometry(g);
+    if (!b) return;
+    if (b.logoAspect) {
+      var logoH = b.logoHFactor * b.h;
+      c.drawImage(b.logo, g.art.x + b.margin, b.y + (b.h - logoH) / 2, b.logoAspect * logoH, logoH);
     }
-    c.drawImage(badge, xBadge, y, w, h);
+    c.drawImage(b.badge, b.xBadge, b.y, b.w, b.h);
   }
 
   function drawScene(c, W, H) {
@@ -2100,7 +2110,7 @@
   var timeOut = document.getElementById("timeOut");
   var scrubbing = false;
   var previewLoopOn = false;
-  var rec = { active: false, cancelled: false, recorder: null, raf: 0, outroSource: null };
+  var rec = { active: false, cancelled: false, recorder: null, raf: 0, outroSource: null, cleanup: null };
 
   function applyModeUI() {
     document.body.setAttribute("data-mode", state.mode);
@@ -2405,11 +2415,74 @@
       vidEl.pause();
       return seekTo(0).then(function () {
         if (rec.cancelled) { finishExport(null, picked, total); return; }
+        /* --- Fast export path (iPhone Safari stutter fix) ---
+           The old loop redrew the whole scene every frame: full-canvas
+           white fill, clip, the video scaled with "high" smoothing, then
+           a full-frame alpha blit of the cached overlay, and during the
+           outro it re-drew all outro text/logos every frame. On a phone
+           that misses the 33ms frame budget, so captureStream(30) kept
+           duplicating/dropping frames and the export juddered.
+           Now everything static is rasterised once before recording:
+           the strip is drawn once and simply stays on the canvas (only
+           the artwork rect is repainted per frame), the badge+logo live
+           in a small top-band overlay, and the outro card is one
+           pre-rendered image. Per frame: drawImage(video) into the
+           artwork rect + drawImage(top band). Nothing else. */
+        var g = geometry();
         drawScene(ctx, state.W, state.H);
+
+        var badge = badgeGeometry(g);
+        var topBand = null;
+        if (badge) {
+          topBand = document.createElement("canvas");
+          topBand.width = state.W;
+          topBand.height = Math.min(state.H, Math.ceil(badge.y + badge.h) + 2);
+          drawBadge(topBand.getContext("2d"), g);
+        }
+        var outroCard = document.createElement("canvas");
+        outroCard.width = state.W;
+        outroCard.height = state.H;
+        drawOutro(outroCard.getContext("2d", { alpha: false }), state.W, state.H);
+
+        /* Video destination rect, intersected with the artwork rect so
+           each frame draws only the visible part, with no clip path. */
+        var iw = mediaW() * state.imgScale, ih = mediaH() * state.imgScale;
+        var destX = g.art.x + g.art.w / 2 + state.dx - iw / 2;
+        var destY = g.art.y + g.art.h / 2 + state.dy - ih / 2;
+        var ix = Math.max(destX, g.art.x), iy = Math.max(destY, g.art.y);
+        var ix2 = Math.min(destX + iw, g.art.x + g.art.w);
+        var iy2 = Math.min(destY + ih, g.art.y + g.art.h);
+        var coversArt = destX <= g.art.x + 0.5 && destY <= g.art.y + 0.5 &&
+          destX + iw >= g.art.x + g.art.w - 0.5 && destY + ih >= g.art.y + g.art.h - 0.5;
+        var srcX = iw > 0 ? (ix - destX) / iw * mediaW() : 0;
+        var srcY = ih > 0 ? (iy - destY) / ih * mediaH() : 0;
+        var srcW = iw > 0 ? (ix2 - ix) / iw * mediaW() : 0;
+        var srcH = ih > 0 ? (iy2 - iy) / ih * mediaH() : 0;
+
+        function drawMainFrame() {
+          if (!coversArt) {
+            ctx.fillStyle = state.bg;
+            ctx.fillRect(g.art.x, g.art.y, g.art.w, g.art.h);
+          }
+          if (vidEl.readyState >= 2 && srcW > 0 && srcH > 0) {
+            ctx.imageSmoothingEnabled = true;
+            /* "high" smoothing on a full-size video frame is one of the
+               slowest canvas paths on iOS; "medium" is visually the
+               same at these scale factors. */
+            ctx.imageSmoothingQuality = "medium";
+            ctx.drawImage(vidEl, srcX, srcY, srcW, srcH, ix, iy, ix2 - ix, iy2 - iy);
+          }
+          if (topBand) ctx.drawImage(topBand, 0, 0);
+        }
+        function drawOutroFrame() { ctx.drawImage(outroCard, 0, 0); }
+
         var stream = new MediaStream();
         canvas.captureStream(30).getVideoTracks().forEach(function (tr) { stream.addTrack(tr); });
         audioDest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
-        var bitrate = Math.round(Math.min(16000000, Math.max(4000000, state.W * state.H * 5.8)));
+        /* About 8 Mbps at 1080x1920 / 1920x1080 (was 12-16 Mbps, which
+           pushes the phone hardware encoder and adds dropped frames).
+           Resolution is unchanged. */
+        var bitrate = Math.round(Math.min(8000000, Math.max(2500000, state.W * state.H * 4)));
         var recorder = null;
         try {
           recorder = new MediaRecorder(stream, {
@@ -2422,65 +2495,148 @@
         if (!recorder) { finishExport(null, picked, total, true); return; }
         rec.recorder = recorder;
         var chunks = [];
+        var exportFailed = false;
         recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         recorder.onstop = function () {
-          var blob = rec.cancelled ? null : new Blob(chunks, { type: picked.mime.split(";")[0] });
-          finishExport(blob, picked, total);
+          var blob = rec.cancelled || exportFailed ? null
+            : new Blob(chunks, { type: picked.mime.split(";")[0] });
+          finishExport(blob, picked, total, exportFailed);
         };
         recorder.onerror = function () { finishExport(null, picked, total, true); };
 
         var phase = "main";
         var phaseStart = performance.now();
-        var lastStatus = 0;
-        var begun = false;
-        var beginRecording = function () {
-          if (begun || !rec.active) return;
-          begun = true;
-          phaseStart = performance.now();
-          recorder.start(200);
-          rec.raf = requestAnimationFrame(tick);
-        };
+        var lastProgress = 0;
+        var watchdog = 0;
+        var rvfcId = 0;
+        var lastMediaDrawn = -1;
+        var lastFrameAt = performance.now();
 
-        var lastDraw = 0;
-        var tick = function () {
-          if (!rec.active) return;
-          var now = performance.now();
-          var elapsed;
-          var shouldDraw = now - lastDraw >= 33;
-          if (shouldDraw) lastDraw = now;
-          if (phase === "main") {
-            if (shouldDraw) drawScene(ctx, state.W, state.H);
-            elapsed = Math.min(vidEl.currentTime, state.vidDuration);
-            var mainWall = (now - phaseStart) / 1000;
-            if (vidEl.ended || vidEl.currentTime >= state.vidDuration - 0.03 ||
-                mainWall > state.vidDuration + 8) {
-              phase = "outro";
-              phaseStart = now;
-              vidEl.pause();
-              playOutroAudio();
-              drawOutro(ctx, state.W, state.H);
+        function updateProgress(elapsed, now) {
+          /* DOM writes at most 4x/sec. The old loop wrote the progress
+             bar and time text on every rAF tick (60-120x/sec on phones),
+             competing with drawing and encoding. */
+          if (now - lastProgress < 250) return;
+          lastProgress = now;
+          bar.value = Math.min(100, elapsed / total * 100);
+          timeEl.textContent = fmtTime(elapsed) + " / " + fmtTime(total);
+          setStatus("statusExporting", { elapsed: fmtTime(elapsed), total: fmtTime(total) });
+        }
+
+        function startOutro() {
+          if (phase !== "main" || !rec.active) return;
+          phase = "outro";
+          phaseStart = performance.now();
+          vidEl.pause();
+          drawOutroFrame();
+          playOutroAudio();
+          /* Outro is a still card: blit it at a steady 30fps so the
+             capture clock keeps regular timestamps for the full 5.013s. */
+          var nextDraw = phaseStart;
+          var outroTick = function () {
+            if (!rec.active || phase !== "outro") return;
+            var now = performance.now();
+            if (now >= nextDraw - 4) {
+              drawOutroFrame();
+              nextDraw += 1000 / 30;
+              if (nextDraw < now - 66) nextDraw = now + 1000 / 30;
             }
-          } else {
-            if (shouldDraw) drawOutro(ctx, state.W, state.H);
             var outroElapsed = (now - phaseStart) / 1000;
-            elapsed = state.vidDuration + Math.min(outroElapsed, OUTRO_SECONDS);
+            updateProgress(state.vidDuration + Math.min(outroElapsed, OUTRO_SECONDS), now);
             if (outroElapsed >= OUTRO_SECONDS) {
               if (recorder.state !== "inactive") recorder.stop();
               return;
             }
+            rec.raf = requestAnimationFrame(outroTick);
+          };
+          rec.raf = requestAnimationFrame(outroTick);
+        }
+
+        function checkMainEnd(now) {
+          var mainWall = (now - phaseStart) / 1000;
+          if (vidEl.ended || vidEl.currentTime >= state.vidDuration - 0.03 ||
+              mainWall > state.vidDuration + 8) {
+            startOutro();
+            return true;
           }
-          bar.value = Math.min(100, elapsed / total * 100);
-          timeEl.textContent = fmtTime(elapsed) + " / " + fmtTime(total);
-          if (now - lastStatus > 300) {
-            lastStatus = now;
-            setStatus("statusExporting", { elapsed: fmtTime(elapsed), total: fmtTime(total) });
+          return false;
+        }
+
+        rec.cleanup = function () {
+          if (watchdog) { clearInterval(watchdog); watchdog = 0; }
+          if (rvfcId && vidEl.cancelVideoFrameCallback) {
+            try { vidEl.cancelVideoFrameCallback(rvfcId); } catch (e) {}
+            rvfcId = 0;
           }
-          rec.raf = requestAnimationFrame(tick);
         };
+
+        /* Start the recorder before pressing play, with frame 0 already
+           on the canvas, so no opening frames are lost. No timeslice:
+           flushing a chunk every 200ms is main-thread work Safari does
+           not need; one blob at the end is fine at these sizes. */
+        drawMainFrame();
+        recorder.start();
+        phaseStart = performance.now();
+        lastFrameAt = phaseStart;
+
+        if (vidEl.requestVideoFrameCallback) {
+          /* Draw exactly when the decoder presents a new frame, capped
+             at 30fps by media time (a 60fps source is halved evenly
+             instead of juddering against the capture clock). */
+          var onVideoFrame = function (now, meta) {
+            if (!rec.active || phase !== "main") return;
+            var mediaTime = meta && typeof meta.mediaTime === "number"
+              ? meta.mediaTime : vidEl.currentTime;
+            if (lastMediaDrawn < 0 || mediaTime - lastMediaDrawn >= 1 / 30 - 0.004) {
+              drawMainFrame();
+              lastMediaDrawn = mediaTime;
+              lastFrameAt = performance.now();
+            }
+            rvfcId = vidEl.requestVideoFrameCallback(onVideoFrame);
+          };
+          rvfcId = vidEl.requestVideoFrameCallback(onVideoFrame);
+          /* rVFC stops firing when playback stalls or ends, so a slow
+             watchdog owns progress, end detection, and keep-alive
+             redraws if no frame has been presented for a while. */
+          watchdog = setInterval(function () {
+            if (!rec.active || phase !== "main") return;
+            var now = performance.now();
+            updateProgress(Math.min(vidEl.currentTime, state.vidDuration), now);
+            if (checkMainEnd(now)) return;
+            if (now - lastFrameAt > 700 && !vidEl.paused) {
+              drawMainFrame();
+              lastFrameAt = now;
+            }
+          }, 200);
+        } else {
+          /* Fallback: rAF with an accumulator clock. The old
+             ">=33ms since last draw" test alternated 33/50ms intervals
+             under jitter; the accumulator holds a steady 30fps grid. */
+          var nextMainDraw = phaseStart;
+          var mainTick = function () {
+            if (!rec.active || phase !== "main") return;
+            var now = performance.now();
+            if (now >= nextMainDraw - 4) {
+              drawMainFrame();
+              nextMainDraw += 1000 / 30;
+              if (nextMainDraw < now - 66) nextMainDraw = now + 1000 / 30;
+            }
+            updateProgress(Math.min(vidEl.currentTime, state.vidDuration), now);
+            if (checkMainEnd(now)) return;
+            rec.raf = requestAnimationFrame(mainTick);
+          };
+          rec.raf = requestAnimationFrame(mainTick);
+        }
+
         var playPr = vidEl.play();
-        if (playPr && playPr.then) playPr.then(beginRecording, beginRecording);
-        else beginRecording();
-        setTimeout(beginRecording, 1200);
+        if (playPr && playPr.catch) playPr.catch(function () {
+          /* Playback refused (e.g. autoplay policy): fail fast instead
+             of recording a frozen frame until the watchdog timeout. */
+          if (rec.active && phase === "main" && vidEl.paused && vidEl.currentTime < 0.05) {
+            exportFailed = true;
+            if (recorder.state !== "inactive") recorder.stop();
+          }
+        });
       });
     }).catch(function () {
       finishExport(null, picked, total, true);
@@ -2491,6 +2647,7 @@
     if (!rec.active) return;
     rec.active = false;
     cancelAnimationFrame(rec.raf);
+    if (rec.cleanup) { rec.cleanup(); rec.cleanup = null; }
     stopOutroAudio();
     if (vidEl && !vidEl.paused) vidEl.pause();
     document.body.classList.remove("recording");
@@ -2520,6 +2677,7 @@
     if (!rec.active) return;
     rec.cancelled = true;
     cancelAnimationFrame(rec.raf);
+    if (rec.cleanup) { rec.cleanup(); rec.cleanup = null; }
     stopOutroAudio();
     if (vidEl && !vidEl.paused) vidEl.pause();
     if (rec.recorder && rec.recorder.state !== "inactive") rec.recorder.stop();
